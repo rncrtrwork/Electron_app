@@ -1,9 +1,9 @@
 {
-  "name": "electron",
-  "productName": "electron",
+  "name": "host-control",
+  "productName": "Host Control",
   "version": "1.0.0",
   "private": true,
-  "description": "My Electron application description",
+  "description": "Single-window host control panel (mocked in v1)",
   "keywords": [],
   "license": "MIT",
   "author": {
