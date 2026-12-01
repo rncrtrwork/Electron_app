@@ -1,8 +1,7 @@
 import type { ForgeConfig } from '@electron-forge/shared-types';
 import { MakerSquirrel } from '@electron-forge/maker-squirrel';
 import { MakerZIP } from '@electron-forge/maker-zip';
-import { MakerDeb } from '@electron-forge/maker-deb';
-import { MakerRpm } from '@electron-forge/maker-rpm';
+import { MakerDMG } from '@electron-forge/maker-dmg';
 import { VitePlugin } from '@electron-forge/plugin-vite';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
@@ -10,13 +9,21 @@ import { FuseV1Options, FuseVersion } from '@electron/fuses';
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
+    // File name of the binary; the window title still uses productName.
+    executableName: 'host-control',
+    appBundleId: 'com.rncrtrwork.hostcontrol',
   },
   rebuildConfig: {},
   makers: [
-    new MakerSquirrel({}),
+    // Windows x64: a Setup.exe installer. Must be built on Windows.
+    new MakerSquirrel({
+      name: 'host_control',
+      setupExe: 'HostControlSetup.exe',
+    }),
+    // macOS (Apple Silicon): a DMG to install from, plus a plain ZIP.
+    // Both must be built on macOS; see .github/workflows/build.yml.
+    new MakerDMG({}),
     new MakerZIP({}, ['darwin']),
-    new MakerRpm({}),
-    new MakerDeb({}),
   ],
   plugins: [
     new VitePlugin({
@@ -46,6 +53,9 @@ const config: ForgeConfig = {
     // at package time, before code signing the application
     new FusesPlugin({
       version: FuseVersion.V1,
+      // Flipping fuses breaks the ad-hoc signature Electron ships with, and
+      // Apple Silicon refuses to run unsigned code, so re-sign after flipping.
+      resetAdHocDarwinSignature: true,
       [FuseV1Options.RunAsNode]: false,
       [FuseV1Options.EnableCookieEncryption]: true,
       [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
