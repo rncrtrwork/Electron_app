@@ -1,12 +1,25 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Hello World!</title>
+    <!-- Only load scripts and styles that ship with the app. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Host Control</title>
   </head>
   <body>
-    <h1>💖 Hello World!</h1>
-    <p>Welcome to your Electron application.</p>
+    <header id="status" role="status">Status: …</header>
+
+    <main>
+      <button id="start" type="button">Start</button>
+      <button id="stop" type="button">Stop</button>
+      <button id="refresh" type="button">Status</button>
+    </main>
+
+    <footer id="public-ip">Public IP: …</footer>
+
     <script type="module" src="/src/renderer.ts"></script>
   </body>
 </html>
